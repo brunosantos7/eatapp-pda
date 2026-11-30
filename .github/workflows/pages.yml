@@ -1,25 +1,17 @@
-name: Publicar no GitHub Pages
+name: Publicar no Cloudflare Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: pages
+  group: cloudflare-pages
   cancel-in-progress: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,11 +19,19 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - name: Usar o caminho do GitHub Pages
-        run: sed -i "s|/pda/|/eatapp-pda/|g; s|navigateFallback: '/index.html'|navigateFallback: '/eatapp-pda/index.html'|" vite.config.js
+      - name: Publicar na raiz do domínio
+        run: sed -i "s|/pda/|/|g" vite.config.js
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+        env:
+          REACT_APP_API_BASE_URL: https://eatapp-api.onrender.com
+      - uses: cloudflare/wrangler-action@v3
         with:
-          path: dist
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create eatapp-pda --production-branch main
+        continue-on-error: true
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=eatapp-pda --commit-dirty=true
