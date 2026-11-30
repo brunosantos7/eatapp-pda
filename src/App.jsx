@@ -3,8 +3,10 @@ import UpdatePrompt from './components/UpdatePrompt';
 import Floor from './floor/Floor';
 
 export default function App() {
+  const rawBase = import.meta.env.BASE_URL || '/pda/';
+  const basename = rawBase === '/' ? undefined : rawBase.replace(/\/$/, '');
   return (
-    <BrowserRouter basename="/pda">
+    <BrowserRouter basename={basename}>
       <UpdatePrompt />
       <Routes>
         <Route path="/:slug/*" element={<Floor />} />
