@@ -23,7 +23,7 @@ jobs:
         run: sed -i "s|/pda/|/|g" vite.config.js
       - run: npm run build
         env:
-          REACT_APP_API_BASE_URL: https://eatapp-backend.onrender.com
+          REACT_APP_API_BASE_URL: https://eatapp-backend-5dyi6.ondigitalocean.app
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
